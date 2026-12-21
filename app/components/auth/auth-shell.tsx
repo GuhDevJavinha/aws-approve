@@ -16,7 +16,7 @@ export function AuthShell({ title, children, footer }: { title: string; children
         className="dark absolute inset-0 hidden overflow-hidden bg-background dark:block lg:right-1/2 lg:block lg:border-r lg:border-border"
       >
         <Image
-          src="/landing/hero-art.png"
+          src="/landing/hero-art.webp"
           alt=""
           fill
           loading="eager"

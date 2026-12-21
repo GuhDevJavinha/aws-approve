@@ -17,7 +17,7 @@ function HeroArt(): ReactElement {
       <DepthLayer travel={10}>
         <PointerLayer strength={-14} className="absolute -inset-x-[3%] -inset-y-[12%]">
           <Image
-            src="/landing/hero-art.png"
+            src="/landing/hero-art.webp"
             alt={ART_ALT}
             fill
             preload

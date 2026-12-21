@@ -30,9 +30,9 @@ export const metadata: Metadata = {
     siteName: "AWS Approve",
     images: [
       {
-        url: "/landing/hero-art.png",
-        width: 1536,
-        height: 1024,
+        url: "/landing/hero-art.webp",
+        width: 1916,
+        height: 906,
         alt: "Figura encapuzada segurando um núcleo de luz violeta, arte do AWS Approve.",
       },
     ],
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/landing/hero-art.png"],
+    images: ["/landing/hero-art.webp"],
   },
 };
 

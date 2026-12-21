@@ -16,7 +16,7 @@ export function FinalCtaSection(): ReactElement {
       <DepthLayer travel={12} className="z-0 md:left-[28%]">
         <div className="absolute -inset-y-[12%] inset-x-0 [mask-image:linear-gradient(to_right,transparent,#000_35%)]">
           <Image
-            src="/landing/hero-art.png"
+            src="/landing/hero-art.webp"
             alt=""
             fill
             sizes="(min-width: 768px) 72vw, 100vw"

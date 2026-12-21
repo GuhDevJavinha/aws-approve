@@ -145,7 +145,7 @@ Escuro roxo é o padrão; o toggle continua com uma versão clara derivada (fund
 
 ### Implementação
 - Figma: https://www.figma.com/design/e4Hl7WjuvXy44Z2X3VsZ71
-- Arte: `public/landing/hero-art.png` (1536×1024, servida otimizada pelo `next/image`)
+- Arte: `public/landing/hero-art.webp` (1916×906, servida otimizada pelo `next/image`)
 - `/` mostra a landing para visitantes e redireciona logado para `/certificacoes`
 
 ## Telas no Figma
