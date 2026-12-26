@@ -3,10 +3,14 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
+
+const THEMES = [
+  { id: "light", label: "Tema claro", icon: Sun },
+  { id: "dark", label: "Tema escuro", icon: Moon },
+] as const;
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -16,31 +20,28 @@ export function ThemeToggle() {
     () => false
   );
 
-  if (!mounted) {
-    return <Button variant="ghost" size="icon" aria-label="Alternar tema" disabled />;
-  }
-
-  const isDark = resolvedTheme === "dark";
-
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label="Alternar tema"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={isDark ? "moon" : "sun"}
-          initial={{ rotate: -90, opacity: 0 }}
-          animate={{ rotate: 0, opacity: 1 }}
-          exit={{ rotate: 90, opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="inline-flex"
-        >
-          {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
-        </motion.span>
-      </AnimatePresence>
-    </Button>
+    <div role="group" aria-label="Tema" className="flex shrink-0 items-center rounded-full border border-border p-0.5">
+      {THEMES.map(({ id, label, icon: Icon }) => {
+        const isActive = mounted && resolvedTheme === id;
+
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-label={label}
+            title={label}
+            aria-pressed={isActive}
+            onClick={() => setTheme(id)}
+            className={cn(
+              "grid size-8 cursor-pointer place-items-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Icon aria-hidden className="size-4" />
+          </button>
+        );
+      })}
+    </div>
   );
 }

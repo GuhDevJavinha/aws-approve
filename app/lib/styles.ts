@@ -1,2 +1,1 @@
-export const MONO_LABEL_CLASS =
-  "font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground";
+export const LABEL_CLASS = "text-sm font-medium text-muted-foreground";

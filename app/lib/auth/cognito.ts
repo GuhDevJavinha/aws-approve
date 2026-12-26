@@ -208,12 +208,19 @@ export async function refreshTokens(
   }
 }
 
-export async function getCognitoUser(accessToken: string): Promise<{ email: string } | null> {
+export interface SessionUser {
+  userId: string;
+  email: string;
+}
+
+export async function getCognitoUser(accessToken: string): Promise<SessionUser | null> {
   const { client } = getConfig();
   try {
     const result = await client.send(new GetUserCommand({ AccessToken: accessToken }));
-    const email = result.UserAttributes?.find((attribute) => attribute.Name === "email")?.Value;
-    return email ? { email } : null;
+    const attribute = (name: string) => result.UserAttributes?.find((entry) => entry.Name === name)?.Value;
+    const userId = attribute("sub");
+    const email = attribute("email");
+    return userId && email ? { userId, email } : null;
   } catch {
     return null;
   }

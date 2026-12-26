@@ -1,17 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { BookOpen, Play } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { getBestScore } from "@/lib/storage/attempt-storage";
-import { MONO_LABEL_CLASS } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { useBestScore } from "@/hooks/use-best-score";
 import type { Certification } from "@/types/certification";
-
-const emptySubscribe = () => () => {};
 
 export function SimuladoSummary({
   certification,
@@ -20,6 +13,7 @@ export function SimuladoSummary({
   examQuestionCount,
   examDurationMinutes,
   passingScore,
+  savedScore,
 }: {
   certification: Certification;
   simuladoSlug: string;
@@ -27,37 +21,26 @@ export function SimuladoSummary({
   examQuestionCount: number;
   examDurationMinutes: number;
   passingScore: number;
+  savedScore: number | undefined;
 }) {
-  const bestScore = useSyncExternalStore(
-    emptySubscribe,
-    () => getBestScore(simuladoSlug),
-    () => null
-  );
+  const bestScore = useBestScore(simuladoSlug, savedScore);
 
   return (
-    <Card className="max-w-2xl gap-6 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
-      <CardHeader className="gap-3">
-        <p className={cn(MONO_LABEL_CLASS, "w-fit rounded-md border border-border bg-secondary px-2 py-0.5 text-[10px]")}>
-          {certification.code || "Simulado"}
-        </p>
-        <h2 className="font-display text-2xl leading-tight tracking-[-0.02em] text-foreground">
+    <section className="flex max-w-3xl flex-col gap-8">
+      <header className="flex flex-col gap-3">
+        {certification.code ? <p className="text-lg font-bold text-primary">{certification.code}</p> : null}
+        <h1 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[2.75rem]">
           {certification.title}
-        </h2>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <Fact label="Banco de questões" value={`${bankSize} questões`} />
-          <Fact label="Prova oficial" value={`${examQuestionCount} questões`} />
-          <Fact label="Duração oficial" value={`${examDurationMinutes} min`} />
-          <Fact label="Nota de aprovação" value={`${passingScore}%`} />
-        </dl>
-        {bestScore === null ? null : (
-          <Badge variant="secondary" className="w-fit font-mono">
-            Melhor nota: {bestScore}%
-          </Badge>
-        )}
-      </CardContent>
-      <CardFooter className="flex-wrap gap-3 border-0 bg-transparent pt-0">
+        </h1>
+      </header>
+      <dl className="divide-y divide-border border-y border-border">
+        <Fact label="Prova oficial" value={`${examQuestionCount} questões`} />
+        <Fact label="Tempo" value={`${examDurationMinutes} min`} />
+        <Fact label="Nota de corte" value={`${passingScore}%`} />
+        <Fact label="Banco de questões" value={`${bankSize} questões`} />
+        {bestScore === null ? null : <Fact label="Sua melhor nota" value={`${bestScore}%`} />}
+      </dl>
+      <div className="flex flex-wrap gap-3">
         <Link href={`/exam/${simuladoSlug}`} className={buttonVariants({ size: "lg" })}>
           <Play className="size-4" />
           Configurar e iniciar
@@ -71,16 +54,16 @@ export function SimuladoSummary({
           <BookOpen className="size-4" />
           Estudar na doc
         </a>
-      </CardFooter>
-    </Card>
+      </div>
+    </section>
   );
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-border bg-background/50 px-4 py-3.5">
-      <dt className={cn(MONO_LABEL_CLASS, "text-[10px]")}>{label}</dt>
-      <dd className="mt-1.5 font-display text-lg tracking-[-0.02em] text-foreground">{value}</dd>
+    <div className="flex items-baseline justify-between gap-4 py-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-lg font-semibold text-foreground tabular-nums">{value}</dd>
     </div>
   );
 }

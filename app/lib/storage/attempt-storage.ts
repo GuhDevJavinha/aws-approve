@@ -29,6 +29,12 @@ function withNewFieldDefaults(attempt: Attempt): Attempt {
   };
 }
 
+export function latestInProgressSlug(slugs: readonly string[]): string | null {
+  const attempts = slugs.map(loadInProgressAttempt).filter((attempt) => attempt !== null);
+  attempts.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  return attempts[0]?.simuladoSlug ?? null;
+}
+
 export function clearInProgressAttempt(slug: string): void {
   localStorage.removeItem(inProgressKey(slug));
 }

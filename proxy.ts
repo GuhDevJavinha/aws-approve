@@ -59,5 +59,6 @@ export const config = {
     "/hub/:path*",
     "/exam/:path*",
     "/conta/:path*",
+    "/historico/:path*",
   ],
 };

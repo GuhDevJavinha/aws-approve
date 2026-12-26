@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { groupByTier, isSimuladoAvailable } from "@/lib/certifications/catalog";
-import { MONO_LABEL_CLASS } from "@/lib/styles";
+import { LABEL_CLASS } from "@/lib/styles";
 import type { Certification } from "@/types/certification";
 import { CertificationCard } from "./certification-card";
 
 export function CertificationGrid({
   certifications,
   showStudyLink,
+  bestScores,
   emptyState,
 }: {
   certifications: Certification[];
   showStudyLink: boolean;
+  bestScores: Record<string, number>;
   emptyState: ReactNode;
 }) {
   if (certifications.length === 0) return <>{emptyState}</>;
@@ -28,9 +30,9 @@ export function CertificationGrid({
       {sections.map((section) => (
         <section key={section.tier} className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <h2 className={MONO_LABEL_CLASS}>{section.label}</h2>
+            <h2 className="text-lg font-bold text-foreground">{section.label}</h2>
             <span aria-hidden className="h-px flex-1 bg-border" />
-            <span className={MONO_LABEL_CLASS}>{section.certifications.length}</span>
+            <span className={LABEL_CLASS}>{section.certifications.length}</span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -41,6 +43,7 @@ export function CertificationGrid({
                 href={`/simulados/${certification.provider}/${certification.id}`}
                 isAvailable={isSimuladoAvailable(certification)}
                 showStudyLink={showStudyLink}
+                savedScore={certification.simuladoSlug ? bestScores[certification.simuladoSlug] : undefined}
                 index={section.firstIndex + indexInSection}
               />
             ))}

@@ -1,7 +1,6 @@
 "use client";
 
 import type { Ref } from "react";
-import { MONO_LABEL_CLASS } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { getQuestionStatus, QUESTION_STATUS_LABEL, type QuestionStatus } from "@/lib/exam/question-status";
 import type { Question, QuestionState } from "@/types/simulado";
@@ -32,13 +31,13 @@ export function QuestionBody({
 
   return (
     <div>
-      <p className="whitespace-pre-wrap text-base/7 font-medium text-foreground">{question.stem}</p>
+      <p className="whitespace-pre-wrap text-lg/8 font-semibold tracking-[-0.01em] text-foreground sm:text-[1.375rem]/9">{question.stem}</p>
       {question.code ? (
-        <pre className="mt-4 overflow-x-auto rounded-lg border border-border bg-background/60 p-4 font-mono text-xs">
+        <pre className="mt-4 overflow-x-auto rounded-md bg-secondary p-4 font-mono text-xs">
           {question.code}
         </pre>
       ) : null}
-      {question.ask ? <p className="mt-4 font-semibold text-foreground">{question.ask}</p> : null}
+      {question.ask ? <p className="mt-4 text-lg/8 font-semibold text-foreground">{question.ask}</p> : null}
 
       <div className="mt-6">
         {question.type === "single" || question.type === "multi" ? (
@@ -73,13 +72,13 @@ export function QuestionBody({
           tabIndex={-1}
           className="mt-6 outline-none"
         >
-          <p className={cn("rounded-lg border px-4 py-2.5 text-sm font-bold", VERDICT_STYLE[status])}>
+          <p className={cn("rounded-md border px-4 py-2.5 font-bold", VERDICT_STYLE[status])}>
             {QUESTION_STATUS_LABEL[status]}
           </p>
           {question.explanation ? (
-            <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-5">
-              <p className={cn(MONO_LABEL_CLASS, "text-[10px] text-primary dark:text-glow")}>Explicação</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm/6 text-foreground">{question.explanation}</p>
+            <div className="mt-5">
+              <p className="font-bold text-foreground">Explicação</p>
+              <p className="mt-2 max-w-[70ch] whitespace-pre-wrap text-base/7 text-foreground">{question.explanation}</p>
             </div>
           ) : null}
         </div>

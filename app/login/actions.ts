@@ -27,7 +27,7 @@ async function completeLogin(tokens: CognitoTokens): Promise<never> {
   const store = await cookies();
   setAccessTokenCookie(store, tokens.accessToken, tokens.expiresInSeconds);
   setRefreshTokenCookie(store, { refreshToken: tokens.refreshToken, username: tokens.username });
-  redirect("/certificacoes");
+  redirect("/simulados");
 }
 
 async function submitNewPassword(formData: FormData): Promise<LoginState> {

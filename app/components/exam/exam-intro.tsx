@@ -3,12 +3,9 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { countMatchAndOrderQuestions } from "@/lib/exam/build-attempt";
 import { getPassingScore } from "@/lib/exam/constants";
-import { MONO_LABEL_CLASS } from "@/lib/styles";
-import { cn } from "@/lib/utils";
 import type { ExamConfig, Simulado } from "@/types/simulado";
 
 const DEFAULT_CONFIG: ExamConfig = {
@@ -49,28 +46,24 @@ export function ExamIntro({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="w-full max-w-2xl mx-auto px-4 py-10"
+      className="w-full max-w-2xl mx-auto px-4 py-10 sm:py-14"
     >
-      <Card className="gap-6 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
-        <CardHeader className="gap-3">
-          <p className={cn(MONO_LABEL_CLASS, "text-[10px]")}>
-            {simulado.examCode} · Exame de prática
-          </p>
-          <h1 className="font-display text-2xl leading-tight tracking-[-0.02em] text-foreground">
+      <div className="flex flex-col gap-8">
+        <header className="flex flex-col gap-3">
+          <h1 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[2.75rem]">
             {simulado.title}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Banco de {simulado.questions.length} questões · prova oficial com{" "}
-            {simulado.examQuestionCount} questões em {simulado.examDurationMinutes} min · nota de
-            aprovação {getPassingScore(simulado)}%
+          <p className="text-base text-muted-foreground">
+            A prova oficial tem {simulado.examQuestionCount} questões em {simulado.examDurationMinutes} min, com nota
+            de aprovação de {getPassingScore(simulado)}%. O banco tem {simulado.questions.length} questões.
           </p>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-6">
+        </header>
+        <div className="flex flex-col gap-6">
           <Button type="button" variant="outline" size="lg" onClick={applyRealExamPreset}>
             Simular prova real
           </Button>
 
-          <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
+          <div className="flex flex-col divide-y divide-border border-y border-border">
             <ToggleRow
               label="Quantidade oficial de questões"
               description={`Usa ${officialCount} de ${availableCount} questões, sorteadas.`}
@@ -116,8 +109,8 @@ export function ExamIntro({
           <Button type="button" size="lg" onClick={() => onStart(config)} className="w-full">
             Iniciar exame
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -134,9 +127,9 @@ function ToggleRow({
   onCheckedChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-secondary/40">
+    <label className="flex cursor-pointer items-start justify-between gap-4 px-1 py-4 transition-colors hover:bg-secondary/60">
       <span>
-        <span className="block text-sm font-medium text-foreground">{label}</span>
+        <span className="block font-semibold text-foreground">{label}</span>
         <span className="mt-0.5 block text-sm text-muted-foreground">{description}</span>
       </span>
       <Switch checked={checked} onCheckedChange={onCheckedChange} />

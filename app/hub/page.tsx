@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function HubPage() {
-  redirect("/certificacoes");
+  redirect("/simulados");
 }

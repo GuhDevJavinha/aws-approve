@@ -3,17 +3,17 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { summarizeScore } from "@/lib/exam/grading";
 import { getQuestionStatus } from "@/lib/exam/question-status";
 import { cn } from "@/lib/utils";
 import type { Attempt, QuestionState, Simulado } from "@/types/simulado";
-import { ExamNavPanel, type NavItem, type NavTone } from "./exam-nav-panel";
+import { AnswerSheet, type SheetItem } from "./answer-sheet";
 import { ExamTopbar } from "./exam-topbar";
+import { ExamWorkspace } from "./exam-workspace";
 import { QuestionBody } from "./question-body";
 import { QuestionCard } from "./question-card";
 
 type ReviewFilter = "all" | "missed";
-
-const REVIEW_LEGEND: NavTone[] = ["correct", "incorrect", "unanswered"];
 
 function matchesFilter(state: QuestionState, filter: ReviewFilter): boolean {
   return filter === "all" || getQuestionStatus(state) !== "correct";
@@ -32,16 +32,20 @@ export function ExamReview({
   simulado,
   attempt,
   initialIndex,
+  backLabel = "Voltar aos resultados",
+  notice,
   onBack,
 }: {
   simulado: Simulado;
-  attempt: Attempt;
+  attempt: Pick<Attempt, "order" | "states">;
   initialIndex: number;
+  backLabel?: string;
+  notice?: string;
   onBack: () => void;
 }) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [filter, setFilter] = useState<ReviewFilter>("all");
-  const [showNav, setShowNav] = useState(false);
+  const [showSheet, setShowSheet] = useState(false);
 
   const visibleIndices = attempt.states.flatMap((state, index) => (matchesFilter(state, filter) ? [index] : []));
   const missedCount = attempt.states.filter((state) => matchesFilter(state, "missed")).length;
@@ -51,10 +55,10 @@ export function ExamReview({
 
   const question = simulado.questions[attempt.order[currentIndex]!]!;
   const state = attempt.states[currentIndex]!;
-  const navItems: NavItem[] = visibleIndices.map((index) => ({
+  const sheetItems: SheetItem[] = visibleIndices.map((index) => ({
     index,
     tone: getQuestionStatus(attempt.states[index]!),
-    flagged: attempt.states[index]!.flagged,
+    state: attempt.states[index]!,
   }));
 
   function changeFilter(next: ReviewFilter) {
@@ -66,31 +70,56 @@ export function ExamReview({
 
   function goTo(index: number) {
     setCurrentIndex(index);
-    setShowNav(false);
+    setShowSheet(false);
   }
 
   return (
     <>
-      <ExamTopbar
-        examCode={simulado.examCode}
-        title={simulado.title}
-        progress={((currentIndex + 1) / attempt.order.length) * 100}
-      >
+      <ExamTopbar examCode={simulado.examCode} title={simulado.title}>
         <Button type="button" variant="outline" size="sm" onClick={onBack}>
-          Voltar aos resultados
+          {backLabel}
         </Button>
       </ExamTopbar>
 
-      <div className="w-full max-w-3xl mx-auto px-4 py-8 pb-28">
-        <div className="mb-6 flex flex-col gap-4">
-          <div>
-            <h2 className="font-display text-xl tracking-[-0.02em] text-foreground">Revisão das respostas</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{simulado.title}</p>
-          </div>
+      <ExamWorkspace
+        sheet={
+          <AnswerSheet
+            items={sheetItems}
+            currentIndex={currentIndex}
+            answeredCount={summarizeScore(attempt.states).answeredCount}
+            total={attempt.order.length}
+            open={showSheet}
+            onSelect={goTo}
+          />
+        }
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={!hasPrevious}
+              onClick={() => goTo(visibleIndices[positionInFilter - 1]!)}
+            >
+              <ArrowLeft />
+              Anterior
+            </Button>
+            <Button type="button" variant="outline" className="lg:hidden" onClick={() => setShowSheet((v) => !v)}>
+              {showSheet ? "Fechar painel" : "Painel de questões"}
+            </Button>
+            <Button type="button" disabled={!hasNext} onClick={() => goTo(visibleIndices[positionInFilter + 1]!)}>
+              Próxima
+              <ArrowRight />
+            </Button>
+          </>
+        }
+      >
+        <div className="mb-8 flex flex-col gap-4">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">Revisão das respostas</h1>
+          {notice ? <p className="text-[0.9375rem] text-muted-foreground">{notice}</p> : null}
           <div
             role="group"
             aria-label="Filtrar questões"
-            className="flex w-fit max-w-full flex-wrap gap-1 rounded-full border border-border bg-card p-1"
+            className="flex w-fit max-w-full flex-wrap gap-1 rounded-3xl border border-border p-1"
           >
             <Button
               type="button"
@@ -116,10 +145,6 @@ export function ExamReview({
           </div>
         </div>
 
-        {showNav ? (
-          <ExamNavPanel items={navItems} legend={REVIEW_LEGEND} currentIndex={currentIndex} onSelect={goTo} />
-        ) : null}
-
         <QuestionCard
           index={currentIndex}
           total={attempt.order.length}
@@ -135,35 +160,7 @@ export function ExamReview({
         >
           <QuestionBody question={question} state={state} revealAnswer onChange={() => undefined} />
         </QuestionCard>
-
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background/85 px-4 py-3 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3">
-            <span className="mr-auto text-sm text-muted-foreground">
-              {filter === "missed" ? (
-                <>
-                  <b className="text-foreground">{positionInFilter + 1}</b> de {visibleIndices.length} no filtro
-                </>
-              ) : null}
-            </span>
-            <Button type="button" variant="outline" onClick={() => setShowNav((v) => !v)}>
-              {showNav ? "Fechar painel" : "Painel de questões"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!hasPrevious}
-              onClick={() => goTo(visibleIndices[positionInFilter - 1]!)}
-            >
-              <ArrowLeft />
-              Anterior
-            </Button>
-            <Button type="button" disabled={!hasNext} onClick={() => goTo(visibleIndices[positionInFilter + 1]!)}>
-              Próxima
-              <ArrowRight />
-            </Button>
-          </div>
-        </div>
-      </div>
+      </ExamWorkspace>
     </>
   );
 }
