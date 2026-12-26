@@ -4,7 +4,10 @@ import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 interface DynamoConfig {
   client: DynamoDBDocumentClient;
   tableName: string;
+  historyTableName: string;
 }
+
+const DEFAULT_HISTORY_TABLE = "aws-approve-historico";
 
 let cachedConfig: DynamoConfig | undefined;
 
@@ -31,6 +34,7 @@ export function getDynamo(): DynamoConfig {
       { marshallOptions: { removeUndefinedValues: true } }
     ),
     tableName: requireEnv("DYNAMODB_TABLE"),
+    historyTableName: process.env.DYNAMODB_HISTORY_TABLE ?? DEFAULT_HISTORY_TABLE,
   };
   return cachedConfig;
 }

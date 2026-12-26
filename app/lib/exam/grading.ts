@@ -12,6 +12,19 @@ export function gradeAttempt(
   });
 }
 
+export interface ScoreSummary {
+  answeredCount: number;
+  correctCount: number;
+  scorePercent: number;
+}
+
+export function summarizeScore(states: readonly QuestionState[]): ScoreSummary {
+  const answeredCount = states.filter((state) => state.correct !== null).length;
+  const correctCount = states.filter((state) => state.correct === true).length;
+  const scorePercent = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
+  return { answeredCount, correctCount, scorePercent };
+}
+
 export function confirmQuestion(question: Question, state: QuestionState): QuestionState {
   if (!isQuestionReady(question, state)) return state;
   return { ...state, locked: true, correct: gradeQuestion(question, state) };

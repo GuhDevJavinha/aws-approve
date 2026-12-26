@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/dal";
 import { getSimuladoBySlug } from "@/lib/dynamodb/simulados";
+import { saveExam } from "@/historico/actions";
 import { ExamRunner } from "@/components/exam/exam-runner";
 
 export default async function ExamPage({
@@ -15,5 +16,5 @@ export default async function ExamPage({
   const simulado = await getSimuladoBySlug(slug);
   if (!simulado) notFound();
 
-  return <ExamRunner simulado={simulado} />;
+  return <ExamRunner simulado={simulado} saveExam={saveExam} />;
 }

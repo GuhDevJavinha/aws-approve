@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function CertificacoesPage() {
   return (
     <div className="mx-auto max-w-6xl flex flex-col gap-8">
-      <PageHeader eyebrow="Catálogo" title="Certificações">
+      <PageHeader title="Certificações">
         Escolha um provedor para ver as certificações dele, da mais fácil à mais difícil.
       </PageHeader>
 

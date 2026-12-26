@@ -1,7 +1,7 @@
 "use client";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MONO_LABEL_CLASS } from "@/lib/styles";
+import { LABEL_CLASS } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 export function PoolSlot({
@@ -27,17 +27,17 @@ export function PoolSlot({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-card p-4 transition-colors",
+        "rounded-md border border-border bg-background p-4 transition-colors",
         !revealAnswer && isAnswered && "border-primary/50 bg-primary/5",
         revealAnswer && isAnswered && (isCorrect ? "border-success bg-success/10" : "border-destructive bg-destructive/10")
       )}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className={cn(MONO_LABEL_CLASS, "text-[10px]")}>{label}</p>
+        <p className={LABEL_CLASS}>{label}</p>
         {revealAnswer && isAnswered ? (
           <span
             className={cn(
-              "font-mono text-[11px] font-bold uppercase tracking-[0.08em]",
+              "text-sm font-semibold",
               isCorrect ? "text-success" : "text-destructive"
             )}
           >
@@ -45,7 +45,7 @@ export function PoolSlot({
           </span>
         ) : null}
       </div>
-      {prompt ? <p className="mb-3 text-sm/6 text-foreground">{prompt}</p> : null}
+      {prompt ? <p className="mb-3 text-base/7 text-foreground">{prompt}</p> : null}
       <Select
         disabled={revealAnswer}
         value={value === null ? "" : String(value)}
@@ -53,7 +53,7 @@ export function PoolSlot({
       >
         <SelectTrigger
           className={cn(
-            "w-full rounded-lg bg-background/60 px-3.5 data-[size=default]:h-11 dark:bg-background/60",
+            "w-full rounded-lg bg-background px-3.5 data-[size=default]:h-11 dark:bg-background",
             revealAnswer && "disabled:cursor-default disabled:opacity-100"
           )}
         >

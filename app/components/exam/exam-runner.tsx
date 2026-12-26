@@ -1,48 +1,53 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ArrowLeft, ArrowRight, Flag, Pause } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, ArrowRight, Flag } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { SaveExam } from "@/types/exam-history";
 import type { Attempt, ExamConfig, QuestionState, Simulado } from "@/types/simulado";
 import { buildAttempt } from "@/lib/exam/build-attempt";
 import { formatTime } from "@/lib/format-time";
-import { confirmQuestion, gradeAttempt, isQuestionReady } from "@/lib/exam/grading";
+import { confirmQuestion, gradeAttempt, isQuestionReady, summarizeScore } from "@/lib/exam/grading";
 import { getQuestionStatus } from "@/lib/exam/question-status";
 import { getPassingScore } from "@/lib/exam/constants";
+import { toExamSubmission } from "@/lib/exam/saved-exam";
+import { useSaveExam } from "@/hooks/use-save-exam";
 import {
   clearInProgressAttempt,
   loadInProgressAttempt,
   saveCompletedResult,
   saveInProgressAttempt,
 } from "@/lib/storage/attempt-storage";
+import { AnswerSheet, type SheetItem, type SheetTone } from "./answer-sheet";
 import { ExamIntro } from "./exam-intro";
-import { ExamNavPanel, type NavItem, type NavTone } from "./exam-nav-panel";
 import { ExamResults } from "./exam-results";
 import { ExamReview } from "./exam-review";
 import { ExamTopbar } from "./exam-topbar";
+import { ExamWorkspace } from "./exam-workspace";
 import { QuestionBody } from "./question-body";
 import { QuestionCard } from "./question-card";
 
 type Phase = "intro" | "running" | "results" | "review";
 
-const RUNNING_LEGEND: NavTone[] = ["unanswered", "answered"];
-const IMMEDIATE_FEEDBACK_LEGEND: NavTone[] = ["unanswered", "answered", "correct", "incorrect"];
+const LOW_TIME_SECONDS = 300;
 
-function getRunningTone(state: QuestionState, isReady: boolean): NavTone {
+function getRunningTone(state: QuestionState, isReady: boolean): SheetTone {
   if (state.locked) return getQuestionStatus(state);
   return isReady ? "answered" : "unanswered";
 }
 
-export function ExamRunner({ simulado }: { simulado: Simulado }) {
+export function ExamRunner({ simulado, saveExam }: { simulado: Simulado; saveExam: SaveExam }) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [showNav, setShowNav] = useState(false);
+  const [showSheet, setShowSheet] = useState(false);
   const [paused, setPaused] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const history = useSaveExam(saveExam);
 
   useEffect(() => {
     const saved = loadInProgressAttempt(simulado.slug);
@@ -83,25 +88,32 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
   }
 
   if (phase === "intro" || !attempt) {
-    return <ExamIntro simulado={simulado} onStart={handleStart} />;
+    return (
+      <>
+        <ExamTopbar examCode={simulado.examCode} title={simulado.title}>
+          <Link href="/simulados" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Voltar
+          </Link>
+        </ExamTopbar>
+        <ExamIntro simulado={simulado} onStart={handleStart} />
+      </>
+    );
   }
 
   if (paused) {
     return (
-      <div className="w-full max-w-3xl mx-auto px-4 py-10 pb-28">
-        <div className="flex flex-col items-center rounded-xl border border-border bg-card p-10 text-center">
-          <span className="mb-5 flex size-12 items-center justify-center rounded-full border border-border bg-secondary text-primary dark:text-glow">
-            <Pause className="size-5" />
-          </span>
-          <p className="font-display text-xl tracking-[-0.02em] text-foreground">Prova pausada</p>
-          <p className="mt-2 text-sm text-muted-foreground">
+      <>
+        <ExamTopbar examCode={simulado.examCode} title={simulado.title} />
+        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start justify-center gap-4 px-4 py-14 sm:px-8">
+          <h1 className="text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl">Prova pausada</h1>
+          <p className="text-lg text-muted-foreground">
             Suas respostas estão salvas. Continue quando estiver pronto.
           </p>
-          <Button type="button" size="lg" className="mt-6" onClick={() => setPaused(false)}>
+          <Button type="button" size="lg" className="mt-4" onClick={() => setPaused(false)}>
             Continuar
           </Button>
-        </div>
-      </div>
+        </main>
+      </>
     );
   }
 
@@ -111,6 +123,8 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
         simulado={simulado}
         attempt={attempt}
         elapsedSeconds={elapsedSeconds}
+        saveStatus={history.status}
+        onRetrySave={history.retry}
         onReviewQuestion={(index) => {
           setReviewIndex(index);
           setPhase("review");
@@ -141,10 +155,10 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
   );
   const answeredCount = answered.filter(Boolean).length;
   const awaitingConfirmation = attempt.config.immediateFeedback && !state.locked;
-  const navItems: NavItem[] = attempt.states.map((s, index) => ({
+  const sheetItems: SheetItem[] = attempt.states.map((s, index) => ({
     index,
     tone: getRunningTone(s, answered[index]!),
-    flagged: s.flagged,
+    state: s,
   }));
 
   function updateState(patch: Partial<QuestionState>) {
@@ -163,29 +177,27 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
 
   function goTo(index: number) {
     setAttempt((prev) => (prev ? { ...prev, currentIndex: index } : prev));
-    setShowNav(false);
+    setShowSheet(false);
   }
 
   function finishAttempt() {
     if (!attempt) return;
     const gradedStates = gradeAttempt(simulado.questions, attempt.order, attempt.states);
-    const gradedAnswered = gradedStates.filter((s) => s.correct !== null).length;
-    const gradedCorrect = gradedStates.filter((s) => s.correct === true).length;
-    const scorePercent = gradedAnswered === 0 ? 0 : Math.round((gradedCorrect / gradedAnswered) * 100);
+    const score = summarizeScore(gradedStates);
     const finishedAt = Date.now();
     const elapsed = Math.max(0, Math.round((finishedAt - Date.parse(attempt.startedAt)) / 1000));
     saveCompletedResult({
       simuladoSlug: simulado.slug,
       completedAt: new Date(finishedAt).toISOString(),
-      scorePercent,
-      correctCount: gradedCorrect,
-      answeredCount: gradedAnswered,
+      ...score,
       totalCount: attempt.order.length,
-      passed: scorePercent >= getPassingScore(simulado),
+      passed: score.scorePercent >= getPassingScore(simulado),
       elapsedSeconds: elapsed,
     });
     clearInProgressAttempt(simulado.slug);
-    setAttempt({ ...attempt, states: gradedStates });
+    const finishedAttempt = { ...attempt, states: gradedStates };
+    void history.save(toExamSubmission(simulado, finishedAttempt, elapsed));
+    setAttempt(finishedAttempt);
     setElapsedSeconds(elapsed);
     setPhase("results");
   }
@@ -201,13 +213,11 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
   const isFirst = attempt.currentIndex === 0;
   const isLast = attempt.currentIndex >= attempt.order.length - 1;
 
-  const progressPercent = ((attempt.currentIndex + 1) / attempt.order.length) * 100;
-
   return (
     <>
-      <ExamTopbar examCode={simulado.examCode} title={simulado.title} progress={progressPercent}>
+      <ExamTopbar examCode={simulado.examCode} title={simulado.title}>
         {attempt.config.timerEnabled ? (
-          <TimerPill seconds={attempt.secondsRemaining} />
+          <Timer seconds={attempt.secondsRemaining} />
         ) : (
           <Button type="button" variant="outline" size="sm" onClick={() => setPaused(true)}>
             Pausar
@@ -218,16 +228,41 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
         </Button>
       </ExamTopbar>
 
-      <div className="w-full max-w-3xl mx-auto px-4 py-8 pb-28">
-        {showNav ? (
-          <ExamNavPanel
-            items={navItems}
-            legend={attempt.config.immediateFeedback ? IMMEDIATE_FEEDBACK_LEGEND : RUNNING_LEGEND}
+      <ExamWorkspace
+        sheet={
+          <AnswerSheet
+            items={sheetItems}
             currentIndex={attempt.currentIndex}
+            answeredCount={answeredCount}
+            total={attempt.order.length}
+            open={showSheet}
             onSelect={goTo}
           />
-        ) : null}
-
+        }
+        footer={
+          <>
+            <Button type="button" variant="ghost" disabled={isFirst} onClick={() => goTo(attempt.currentIndex - 1)}>
+              <ArrowLeft />
+              Anterior
+            </Button>
+            <Button type="button" variant="outline" className="lg:hidden" onClick={() => setShowSheet((v) => !v)}>
+              <span className="sm:hidden" aria-hidden>
+                {answeredCount}/{attempt.order.length}
+              </span>
+              <span className="max-sm:sr-only">{showSheet ? "Fechar painel" : "Painel de questões"}</span>
+            </Button>
+            <Button
+              type="button"
+              variant={awaitingConfirmation ? "outline" : "default"}
+              disabled={isLast}
+              onClick={() => goTo(attempt.currentIndex + 1)}
+            >
+              Próxima
+              <ArrowRight />
+            </Button>
+          </>
+        }
+      >
         <QuestionCard
           index={attempt.currentIndex}
           total={attempt.order.length}
@@ -235,9 +270,9 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
           actions={
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="ml-auto"
+              className="ml-auto text-primary"
               onClick={() => updateState({ flagged: !state.flagged })}
             >
               <Flag className={cn(state.flagged && "fill-current")} />
@@ -264,49 +299,21 @@ export function ExamRunner({ simulado }: { simulado: Simulado }) {
             </Button>
           ) : null}
         </QuestionCard>
-
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background/85 px-4 py-3 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3">
-            <span className="mr-auto text-sm text-muted-foreground">
-              Respondidas <b className="text-foreground">{answeredCount}</b> de {attempt.order.length}
-            </span>
-            <Button type="button" variant="outline" onClick={() => setShowNav((v) => !v)}>
-              {showNav ? "Fechar painel" : "Painel de questões"}
-            </Button>
-            <Button type="button" variant="outline" disabled={isFirst} onClick={() => goTo(attempt.currentIndex - 1)}>
-              <ArrowLeft />
-              Anterior
-            </Button>
-            <Button
-              type="button"
-              variant={awaitingConfirmation ? "outline" : "default"}
-              disabled={isLast}
-              onClick={() => goTo(attempt.currentIndex + 1)}
-            >
-              Próxima
-              <ArrowRight />
-            </Button>
-          </div>
-        </div>
-      </div>
+      </ExamWorkspace>
     </>
   );
 }
 
-function TimerPill({ seconds }: { seconds: number }) {
-  const isRunningOut = seconds <= 300;
-
+function Timer({ seconds }: { seconds: number }) {
   return (
     <span
+      role="timer"
+      aria-label="Tempo restante"
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3.5 font-mono text-xs font-bold tabular-nums",
-        isRunningOut ? "text-warning" : "text-foreground"
+        "text-xl font-bold tracking-tight tabular-nums sm:text-[1.75rem]",
+        seconds <= LOW_TIME_SECONDS ? "text-destructive" : "text-foreground"
       )}
     >
-      <span
-        aria-hidden
-        className={cn("size-1.5 rounded-full", isRunningOut ? "bg-warning motion-safe:animate-pulse" : "bg-success")}
-      />
       {formatTime(seconds)}
     </span>
   );

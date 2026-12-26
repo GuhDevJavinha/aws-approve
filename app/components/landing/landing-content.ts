@@ -1,62 +1,27 @@
-export type SectionLink = { label: string; href: `#${string}` };
-
-export type Feature = { title: string; description: string };
+export type LandingLink = { label: string; href: string };
 
 export type Step = { title: string; description: string };
 
-export type ProviderStat = {
-  id: string;
-  name: string;
-  count: number | null;
-  examples: readonly string[];
-  moreCount?: number;
-  note?: string;
-  featured?: boolean;
-};
+export type FeaturedExam = { code: string; title: string; questions: number; minutes: number; passingScore: number };
 
-export type FaqItem = { question: string; answer: string; defaultOpen?: boolean };
+export type FaqItem = { question: string; answer: string };
 
-export type FooterLink = { label: string; href: string };
-
-export const NAV_LINKS = [
-  { label: "Início", href: "#inicio" },
+export const NAV_LINKS: readonly LandingLink[] = [
   { label: "Simulados", href: "#simulados" },
   { label: "Como funciona", href: "#como-funciona" },
-  { label: "FAQ", href: "#faq" },
-] as const satisfies readonly SectionLink[];
+  { label: "Perguntas", href: "#faq" },
+];
 
-export const NAV_SECTION_IDS: readonly string[] = NAV_LINKS.map((link) => link.href.slice(1));
+export const FEATURED_EXAMS: readonly FeaturedExam[] = [
+  { code: "DVA-C02", title: "AWS Developer Associate", questions: 65, minutes: 130, passingScore: 72 },
+  { code: "SAP-C02", title: "AWS Solutions Architect Professional", questions: 75, minutes: 180, passingScore: 75 },
+  { code: "DOP-C02", title: "AWS DevOps Engineer Professional", questions: 75, minutes: 180, passingScore: 75 },
+  { code: "DEA-C01", title: "AWS Data Engineer Associate", questions: 65, minutes: 130, passingScore: 72 },
+  { code: "AIF-C01", title: "AWS AI Practitioner", questions: 65, minutes: 90, passingScore: 70 },
+  { code: "GH-200", title: "GitHub Actions", questions: 65, minutes: 120, passingScore: 70 },
+];
 
-export const MARQUEE_PROVIDERS = ["AWS", "Google Cloud", "Microsoft Azure", "GitHub"] as const;
-
-export const FEATURES = [
-  {
-    title: "Prova real",
-    description: "Quantidade oficial de questões, cronômetro e nota de corte. Ao zerar o tempo, a prova termina.",
-  },
-  {
-    title: "Gabarito na hora",
-    description: "Ative o feedback imediato: confirme a resposta e veja o certo e a explicação na mesma tela.",
-  },
-  {
-    title: "4 formatos de questão",
-    description: "Escolha única, múltipla, ordenação e correspondência, como na prova.",
-  },
-  {
-    title: "Pause e continue",
-    description: "Saiu no meio? A tentativa fica salva e você retoma de onde parou.",
-  },
-  {
-    title: "Revisão completa",
-    description: "Filtre erros e acertos e reveja cada questão depois de terminar.",
-  },
-  {
-    title: "Catálogo organizado",
-    description: "35 certificações por provedor e nível, com link para o guia oficial.",
-  },
-] as const satisfies readonly Feature[];
-
-export const STEPS = [
+export const STEPS: readonly Step[] = [
   {
     title: "Crie sua conta",
     description: "Leva menos de um minuto: e-mail, senha e o código de confirmação.",
@@ -69,40 +34,9 @@ export const STEPS = [
     title: "Faça o simulado",
     description: "Modo treino com gabarito na hora, ou prova real contra o relógio.",
   },
-] as const satisfies readonly Step[];
+];
 
-export const PROVIDER_STATS = [
-  {
-    id: "aws",
-    name: "AWS",
-    count: 8,
-    examples: ["Developer Associate", "Solutions Architect Professional", "Security Specialty"],
-    moreCount: 5,
-    featured: true,
-  },
-  {
-    id: "github",
-    name: "GitHub",
-    count: 5,
-    examples: ["Actions", "Copilot", "Foundations"],
-    moreCount: 2,
-  },
-  {
-    id: "gcp",
-    name: "Google Cloud",
-    count: 1,
-    examples: ["Cloud Digital Leader"],
-  },
-  {
-    id: "azure",
-    name: "Azure",
-    count: null,
-    examples: [],
-    note: "7 certificações no catálogo, simulados a caminho.",
-  },
-] as const satisfies readonly ProviderStat[];
-
-export const FAQ_ITEMS = [
+export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "É grátis?",
     answer: "Sim. Você cria a conta e faz todos os simulados sem pagar nada.",
@@ -111,7 +45,6 @@ export const FAQ_ITEMS = [
   {
     question: "As questões são as da prova oficial?",
     answer: "Não. São questões de prática no estilo e nos domínios cobrados pela prova.",
-    defaultOpen: true,
   },
   {
     question: "Funciona no celular?",
@@ -119,19 +52,18 @@ export const FAQ_ITEMS = [
   },
   {
     question: "Meu progresso fica salvo?",
-    answer: "A tentativa em andamento e o histórico ficam salvos neste navegador.",
+    answer:
+      "As provas concluídas ficam no histórico da sua conta, com todas as respostas. A prova em andamento fica salva no navegador em que você começou.",
   },
   {
     question: "Quais certificações vêm a seguir?",
     answer: "Novas provas entram aos poucos no catálogo, sem data definida.",
   },
-] as const satisfies readonly FaqItem[];
+];
 
-export const FOOTER_LINKS = [
-  { label: "Simulados", href: "#simulados" },
-  { label: "Como funciona", href: "#como-funciona" },
+export const FOOTER_LINKS: readonly LandingLink[] = [
   { label: "Entrar", href: "/login" },
   { label: "Criar conta", href: "/cadastro" },
-] as const satisfies readonly FooterLink[];
+];
 
 export const DISCLAIMER = "Não afiliado à AWS, Google, Microsoft ou GitHub.";

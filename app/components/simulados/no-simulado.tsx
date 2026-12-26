@@ -17,7 +17,7 @@ export function NoSimulado({
         <span className="flex size-10 items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground">
           <Clock className="size-5" />
         </span>
-        <h2 className="font-display text-2xl tracking-[-0.02em] text-foreground">Sem simulados</h2>
+        <h2 className="text-2xl font-bold tracking-[-0.02em] text-foreground">Sem simulados</h2>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground">

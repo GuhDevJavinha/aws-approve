@@ -11,28 +11,15 @@
   --font-mono: var(--font-mono);
   --font-heading: var(--font-display);
   --font-display: var(--font-display);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-form: var(--form);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
-  --color-glow: var(--glow);
-  --color-magenta: var(--magenta);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -55,86 +42,63 @@
 }
 
 :root {
-  --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-jetbrains-mono), "SFMono-Regular", Consolas, monospace;
-  --font-display: var(--font-unbounded), var(--font-manrope), sans-serif;
-  --radius: 1rem;
+  --font-display: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  --radius: 0.625rem;
+  color-scheme: light;
 
-  --background: #f7f5fb;
-  --foreground: #1a1226;
+  --background: #ffffff;
+  --foreground: #161a3a;
   --card: #ffffff;
-  --card-foreground: #1a1226;
+  --card-foreground: #161a3a;
   --popover: #ffffff;
-  --popover-foreground: #1a1226;
-  --primary: #7c3aed;
+  --popover-foreground: #161a3a;
+  --primary: #1d35b8;
   --primary-foreground: #ffffff;
-  --secondary: #efeaf8;
-  --secondary-foreground: #2e1065;
-  --muted: #efeaf8;
-  --muted-foreground: #6b6280;
-  --accent: #ede4fd;
-  --accent-foreground: #6d28d9;
-  --destructive: #dc2626;
-  --success: #059669;
+  --secondary: #fdeef1;
+  --secondary-foreground: #161a3a;
+  --muted: #fdeef1;
+  --muted-foreground: #555a75;
+  --accent: #fdeef1;
+  --accent-foreground: #161a3a;
+  --destructive: #c9263f;
+  --destructive-foreground: #ffffff;
+  --success: #137a4b;
   --success-foreground: #ffffff;
-  --warning: #d97706;
-  --glow: #a855f7;
-  --magenta: #c026d3;
-  --border: #e4ddf0;
-  --input: #d9d0ea;
-  --ring: #7c3aed;
-  --chart-1: #7c3aed;
-  --chart-2: #c026d3;
-  --chart-3: #059669;
-  --chart-4: #dc2626;
-  --chart-5: #6b6280;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1a1226;
-  --sidebar-primary: #7c3aed;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ede4fd;
-  --sidebar-accent-foreground: #4c1d95;
-  --sidebar-border: #e4ddf0;
-  --sidebar-ring: #7c3aed;
+  --warning: #a85a00;
+  --form: #c9263f;
+  --border: #f0a5b1;
+  --input: #d98292;
+  --ring: #1d35b8;
 }
 
 .dark {
-  --background: #07050d;
-  --foreground: #f4f1fa;
-  --card: #120d1f;
-  --card-foreground: #f4f1fa;
-  --popover: #120d1f;
-  --popover-foreground: #f4f1fa;
-  --primary: #a855f7;
-  --primary-foreground: #ffffff;
-  --secondary: #1b1430;
-  --secondary-foreground: #f4f1fa;
-  --muted: #1b1430;
-  --muted-foreground: #a39bb5;
-  --accent: #241838;
-  --accent-foreground: #e9d5ff;
-  --destructive: #f87171;
-  --success: #34d399;
-  --success-foreground: #052e1f;
-  --warning: #fbbf24;
-  --glow: #c084fc;
-  --magenta: #e879f9;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.16);
-  --ring: #c084fc;
-  --chart-1: #a855f7;
-  --chart-2: #e879f9;
-  --chart-3: #34d399;
-  --chart-4: #f87171;
-  --chart-5: #a39bb5;
-  --sidebar: #120d1f;
-  --sidebar-foreground: #f4f1fa;
-  --sidebar-primary: #a855f7;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(168, 85, 247, 0.16);
-  --sidebar-accent-foreground: #f4f1fa;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: #c084fc;
+  color-scheme: dark;
+
+  --background: #12152f;
+  --foreground: #eef0fb;
+  --card: #191d3d;
+  --card-foreground: #eef0fb;
+  --popover: #1f2447;
+  --popover-foreground: #eef0fb;
+  --primary: #93a5ff;
+  --primary-foreground: #12152f;
+  --secondary: #291f41;
+  --secondary-foreground: #eef0fb;
+  --muted: #291f41;
+  --muted-foreground: #adb2d0;
+  --accent: #291f41;
+  --accent-foreground: #eef0fb;
+  --destructive: #ff8093;
+  --destructive-foreground: #12152f;
+  --success: #5fd39a;
+  --success-foreground: #12152f;
+  --warning: #f5b95f;
+  --form: #ff8fa0;
+  --border: #5e3a57;
+  --input: #8a5575;
+  --ring: #93a5ff;
 }
 
 @layer base {
@@ -146,5 +110,18 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@keyframes bubble-fill {
+  from {
+    fill: var(--background);
+    stroke: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble-fill {
+    animation: bubble-fill 0.35s ease-out backwards;
   }
 }

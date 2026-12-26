@@ -4,7 +4,7 @@ import type { Crumb } from "@/types/navigation";
 export function Breadcrumb({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <nav aria-label="Trilha de navegação">
-      <ol className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
 

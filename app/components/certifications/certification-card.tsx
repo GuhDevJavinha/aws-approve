@@ -1,36 +1,29 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { getBestScore } from "@/lib/storage/attempt-storage";
-import { MONO_LABEL_CLASS } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { useBestScore } from "@/hooks/use-best-score";
 import type { Certification } from "@/types/certification";
-
-const emptySubscribe = () => () => {};
 
 export function CertificationCard({
   certification,
   href,
   isAvailable,
   showStudyLink,
+  savedScore,
   index,
 }: {
   certification: Certification;
   href: string;
   isAvailable: boolean;
   showStudyLink: boolean;
+  savedScore: number | undefined;
   index: number;
 }) {
-  const bestScore = useSyncExternalStore(
-    emptySubscribe,
-    () => (isAvailable && certification.simuladoSlug ? getBestScore(certification.simuladoSlug) : null),
-    () => null
-  );
+  const bestScore = useBestScore(certification.simuladoSlug, savedScore);
 
   return (
     <motion.div
@@ -42,7 +35,7 @@ export function CertificationCard({
         <CardHeader className="gap-3">
           <div className="flex min-h-6 items-center justify-between gap-2">
             {certification.code ? (
-              <span className={cn(MONO_LABEL_CLASS, "rounded-md border border-border bg-secondary px-2 py-0.5 text-[10px]")}>
+              <span className={"font-bold text-primary"}>
                 {certification.code}
               </span>
             ) : null}
@@ -58,18 +51,18 @@ export function CertificationCard({
               </a>
             ) : null}
           </div>
-          <h3 className="font-display text-[0.95rem] leading-snug tracking-[-0.01em] text-foreground">
+          <h3 className="text-lg leading-snug font-semibold tracking-[-0.01em] text-foreground">
             {certification.title}
           </h3>
         </CardHeader>
         <CardContent className="flex flex-1 flex-wrap items-start gap-2">
           {isAvailable ? null : (
-            <Badge variant="secondary" className="font-mono">
+            <Badge variant="secondary">
               Em breve
             </Badge>
           )}
           {bestScore === null ? null : (
-            <Badge variant="secondary" className="font-mono">
+            <Badge variant="secondary">
               Melhor nota: {bestScore}%
             </Badge>
           )}
@@ -77,7 +70,7 @@ export function CertificationCard({
         <CardFooter className="border-0 bg-transparent pt-0">
           <Link
             href={href}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary outline-none after:absolute after:inset-0 dark:text-glow"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary outline-none after:absolute after:inset-0"
           >
             {isAvailable ? "Ver simulado" : "Ver detalhes"}
             <ArrowRight className="size-4 transition-transform group-hover/card:translate-x-0.5" />
