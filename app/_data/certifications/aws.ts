@@ -24,6 +24,7 @@ export const awsCertifications: Certification[] = [
     title: "AWS Certified Cloud Practitioner",
     tier: "foundational",
     studyUrl: `${EXAM_GUIDE}/cloud-practitioner-02.html`,
+    simuladoSlug: "cloud-practitioner",
   },
   {
     id: "aws-aif-c01",

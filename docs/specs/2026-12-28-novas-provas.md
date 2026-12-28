@@ -10,6 +10,7 @@ Levar as questões dos 7 PDFs de `exams/` para os simulados, sem repetir pergunt
 - Nenhuma questão repetida dentro do banco final de cada prova.
 - Toda questão em que o gabarito do PDF diverge do voto da comunidade foi conferida na documentação da AWS.
 - Bancos existentes mantêm ids e ordem; questões novas entram no fim.
+- Exceção (DOP-C02): corrigir defeitos das questões antigas a partir do PDF, sem mudar ids; o usuário confere o antes e depois antes de gravar.
 - Cada prova passa pelo revisor antes da gravação.
 - Nada é gravado no DynamoDB sem ok do usuário para aquela prova.
 
@@ -60,12 +61,12 @@ Só CLF e SAA alteram o repositório (branch e PR). As demais mudam apenas dados
 
 | # | Prova | No PDF | Banco hoje | Idioma | Repositório | Branch | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | DEA-C01 | 4 | 261 (`data-engineer-associate`) | inglês | `.gitignore` | `feat/provas-dea` | pendente |
-| 2 | SOA-C03 | 32 | 141 (`cloudops-engineer-associate`) | inglês | nenhum | — | pendente |
-| 3 | AIF-C01 | 93 | 233 (`ai-practitioner`) | pt-BR | nenhum | — | pendente |
-| 4 | CLF-C02 | 225 | não existe | pt-BR | catálogo e teste | `feat/simulado-clf` | pendente |
-| 5 | DOP-C02 | 160 | 424 (`devops-engineer-professional`) | inglês | nenhum | — | pendente |
-| 6 | SAP-C02 | 231 | 508 (`solutions-architect-professional`) | pt-BR | nenhum | — | pendente |
+| 1 | DEA-C01 | 4 | 261 (`data-engineer-associate`) | inglês | `.gitignore` | `feat/provas-dea` | entregue (0 novas) |
+| 2 | SOA-C03 | 32 | 141 (`cloudops-engineer-associate`) | inglês | nenhum | — | entregue (0 novas) |
+| 3 | AIF-C01 | 93 | 233 (`ai-practitioner`) | pt-BR | nenhum | — | entregue (0 novas) |
+| 4 | CLF-C02 | 225 | não existe | pt-BR | catálogo e teste | `feat/simulado-clf` | entregue (189 gravadas) |
+| 5 | DOP-C02 | 160 | 424 (`devops-engineer-professional`) | inglês | nenhum | — | entregue (2 novas, 13 corrigidas, 426 gravadas) |
+| 6 | SAP-C02 | 231 | 508 (`solutions-architect-professional`) | pt-BR | nenhum | — | entregue (4 novas, 512 gravadas) |
 | 7 | SAA-C03 | 1019 | não existe | pt-BR | catálogo e teste | `feat/simulado-saa` | pendente |
 
 Alterações no repositório:
