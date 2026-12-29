@@ -77,6 +77,7 @@ export const awsCertifications: Certification[] = [
     title: "AWS Certified Solutions Architect – Associate",
     tier: "associate",
     studyUrl: `${EXAM_GUIDE}/solutions-architect-associate-03.html`,
+    simuladoSlug: "solutions-architect-associate",
   },
   {
     id: "aws-aip-c01",

@@ -117,13 +117,14 @@ describe("simuladosForProvider", () => {
     }
   });
 
-  it("returns the nine AWS simulados that exist today", () => {
+  it("returns the ten AWS simulados that exist today", () => {
     expect(simuladosForProvider("aws").map((c) => c.code)).toEqual([
       "AIF-C01",
       "CLF-C02",
       "SOA-C03",
       "DEA-C01",
       "DVA-C02",
+      "SAA-C03",
       "DOP-C02",
       "AIP-C01",
       "SAP-C02",

@@ -67,7 +67,7 @@ Só CLF e SAA alteram o repositório (branch e PR). As demais mudam apenas dados
 | 4 | CLF-C02 | 225 | não existe | pt-BR | catálogo e teste | `feat/simulado-clf` | entregue (189 gravadas) |
 | 5 | DOP-C02 | 160 | 424 (`devops-engineer-professional`) | inglês | nenhum | — | entregue (2 novas, 13 corrigidas, 426 gravadas) |
 | 6 | SAP-C02 | 231 | 508 (`solutions-architect-professional`) | pt-BR | nenhum | — | entregue (4 novas, 512 gravadas) |
-| 7 | SAA-C03 | 1019 | não existe | pt-BR | catálogo e teste | `feat/simulado-saa` | pendente |
+| 7 | SAA-C03 | 1019 | não existe | pt-BR | catálogo e teste | `feat/simulado-saa` | entregue (951 gravadas) |
 
 Alterações no repositório:
 
