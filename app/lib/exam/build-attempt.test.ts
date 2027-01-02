@@ -72,6 +72,16 @@ describe("buildAttempt com excludeMatchAndOrder", () => {
     expect(attempt.order).toHaveLength(4);
   });
 
+  it("usa a quantidade escolhida no modo official", () => {
+    const attempt = buildAttempt(simulado, { ...baseConfig, questionSource: "official", questionCount: 2 });
+    expect(attempt.order).toHaveLength(2);
+  });
+
+  it("limita a quantidade escolhida ao total disponivel", () => {
+    const attempt = buildAttempt(simulado, { ...baseConfig, questionSource: "official", questionCount: 99 });
+    expect(attempt.order).toHaveLength(mixedQuestions.length);
+  });
+
   it("nao repete questoes quando usa todas as que sobraram", () => {
     const largeExam = buildSimulado(mixedQuestions, { examQuestionCount: 6 });
     const attempt = buildAttempt(largeExam, { ...baseConfig, questionSource: "official", excludeMatchAndOrder: true });

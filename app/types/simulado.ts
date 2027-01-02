@@ -67,6 +67,7 @@ export interface ExamConfig {
   excludeMatchAndOrder: boolean;
   shuffleQuestions: boolean;
   shuffleOptions: boolean;
+  questionCount?: number;
 }
 
 export interface QuestionState {

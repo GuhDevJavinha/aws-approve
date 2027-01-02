@@ -10,6 +10,12 @@ function isMatchOrOrder(question: Question): boolean {
   return question.type === "match" || question.type === "order";
 }
 
+export function officialQuestionCount(simulado: Simulado, config: ExamConfig, availableCount: number): number {
+  const requested = config.questionCount ?? simulado.examQuestionCount;
+  const validRequested = Number.isFinite(requested) ? Math.floor(requested) : simulado.examQuestionCount;
+  return Math.min(Math.max(validRequested, 1), availableCount);
+}
+
 export function countMatchAndOrderQuestions(questions: readonly Question[]): number {
   return questions.filter(isMatchOrOrder).length;
 }
@@ -20,7 +26,7 @@ export function buildAttempt(simulado: Simulado, config: ExamConfig): Attempt {
     : simulado.questions;
   const pool =
     config.questionSource === "official"
-      ? selectQuestions(available, simulado.examQuestionCount)
+      ? selectQuestions(available, officialQuestionCount(simulado, config, available.length))
       : [...available];
 
   const orderedQuestions = config.shuffleQuestions ? shuffle(pool) : pool;

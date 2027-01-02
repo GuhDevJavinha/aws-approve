@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { countMatchAndOrderQuestions } from "@/lib/exam/build-attempt";
+import { countMatchAndOrderQuestions, officialQuestionCount } from "@/lib/exam/build-attempt";
 import { getPassingScore } from "@/lib/exam/constants";
 import type { ExamConfig, Simulado } from "@/types/simulado";
 
@@ -28,7 +29,7 @@ export function ExamIntro({
 
   const matchAndOrderCount = countMatchAndOrderQuestions(simulado.questions);
   const availableCount = simulado.questions.length - (config.excludeMatchAndOrder ? matchAndOrderCount : 0);
-  const officialCount = Math.min(simulado.examQuestionCount, availableCount);
+  const officialCount = officialQuestionCount(simulado, config, availableCount);
 
   function applyRealExamPreset() {
     setConfig((c) => ({
@@ -72,6 +73,13 @@ export function ExamIntro({
                 setConfig((c) => ({ ...c, questionSource: checked ? "official" : "all" }))
               }
             />
+            {config.questionSource === "official" ? (
+              <QuestionCountRow
+                value={config.questionCount ?? simulado.examQuestionCount}
+                max={availableCount}
+                onChange={(questionCount) => setConfig((c) => ({ ...c, questionCount }))}
+              />
+            ) : null}
             {matchAndOrderCount > 0 ? (
               <ToggleRow
                 label="Sem questões de correspondência/ordenação"
@@ -112,6 +120,34 @@ export function ExamIntro({
         </div>
       </div>
     </motion.div>
+  );
+}
+
+function QuestionCountRow({
+  value,
+  max,
+  onChange,
+}: {
+  value: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-1 py-4">
+      <span>
+        <span className="block font-semibold text-foreground">Número de questões</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">Escolha de 1 a {max}.</span>
+      </span>
+      <Input
+        type="number"
+        min={1}
+        max={max}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="w-24 text-right"
+        aria-label="Número de questões"
+      />
+    </div>
   );
 }
 
